@@ -1,0 +1,13 @@
+scenario,workload,width,trials,violations,passes,progress_failures,indeterminate,unexpected
+inventory,contended,2,10,7,3,0,0,0
+inventory,contended,8,10,10,0,0,0,0
+inventory,sufficient,2,10,7,3,0,0,0
+inventory,sufficient,8,10,10,0,0,0,0
+reservation,contended,2,10,3,7,0,0,0
+reservation,contended,8,10,10,0,0,0,0
+reservation,sufficient,2,10,0,10,0,0,0
+reservation,sufficient,8,10,0,10,0,0,0
+transfer,contended,2,10,8,2,0,0,0
+transfer,contended,8,10,10,0,0,0,0
+transfer,sufficient,2,10,0,10,0,0,0
+transfer,sufficient,8,10,10,0,0,0,0
