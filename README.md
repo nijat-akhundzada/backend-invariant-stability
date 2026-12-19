@@ -50,7 +50,7 @@ The unforced difference is descriptive and cannot isolate scheduler effects from
 
 `pilot.py` implements the reference variants, fixtures, controlled test campaign and separate SQL-state oracle. `unforced.py` implements the exploratory campaign. `audit.py` re-evaluates archived JSONL records using the same oracle. The verified evidence bundle `concurrency_pilot_verified.zip` contains original and reproduced raw records, CSV summaries, runtime metadata, logs, reproduction code and checksum manifests. Keep the archive and its manifest together when distributing the research.
 
-The repository source code can regenerate a fresh experiment. **The original evidence bundle must be supplied separately until it is actually committed to this repository.** Do not treat freshly regenerated output as the historical source data.
+The repository source code can regenerate a fresh experiment. **The original evidence bundle is available in the [verified supplementary archive on Google Drive](https://drive.google.com/file/d/1FwD77GD_G5mb7PTIL3oazTvBqx4WgEOQ/view). It contains the historical JSONL trials as well as rerun records, execution logs and checksum reports. The raw trial-level files are not stored directly in GitHub; download the archive before attempting an audit.** Do not treat freshly regenerated output as the historical source data.
 
 ## Citation
 
