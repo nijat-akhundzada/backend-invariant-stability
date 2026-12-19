@@ -1,34 +1,30 @@
-"""Recompute trial classifications from archived JSONL with the source oracle."""
-import collections
+"""Re-evaluate every archived trial against the independent state oracle."""
 import json
+import collections
 from pathlib import Path
-from pilot import evaluate
 
-ROOT = Path(__file__).resolve().parent
+from pilot import evaluate, oracle_checks
 
-def audit(path):
-    rows = []
-    for line in path.read_text().splitlines():
-        if not line.strip():
-            continue
-        trial = json.loads(line)
-        initial = {int(k): v for k, v in trial["initial"].items()}
-        final = {int(k): v for k, v in trial["final"].items()}
-        records = [tuple(row) for row in trial["records"]]
-        expected = trial["expected_success_count"]
-        result = evaluate(trial["scenario"], initial, trial["requests"],
-                          trial["responses"], final, records, expected,
-                          422 if trial.get("invalid") else 409)
-        if result["classification"] != trial["classification"]:
-            raise AssertionError(f"Mismatch in {path}: {trial}")
-        rows.append(trial)
-    print(path, len(rows), collections.Counter(x["classification"] for x in rows))
-    return len(rows)
-
-if __name__ == "__main__":
-    for name in ("results/trials.jsonl", "results/unforced_trials.jsonl",
-                 "reproduction/results/trials.jsonl",
-                 "reproduction/results/unforced_trials.jsonl"):
-        p = ROOT / name
-        if p.is_file():
-            audit(p)
+assert oracle_checks() == 6
+for folder in [Path("results"), Path("reproduction/results")]:
+    for path in sorted(folder.glob("*trials.jsonl")):
+        rows = [json.loads(line) for line in path.read_text().splitlines()]
+        counts = collections.Counter()
+        for record in rows:
+            result = evaluate(
+                record["scenario"],
+                {int(k): v for k, v in record["initial"].items()},
+                record["requests"],
+                record["responses"],
+                {int(k): v for k, v in record["final"].items()},
+                [tuple(item) for item in record["records"]],
+                record["expected_success_count"],
+                422 if record["invalid"] else 409,
+            )
+            assert all(record[key] == value for key, value in result.items())
+            counts[record["scenario"], record["variant"],
+                   record["mode"], record["classification"]] += 1
+        print(path, len(rows), "requests",
+              sum(len(record["requests"]) for record in rows))
+        for item in sorted(counts.items()):
+            print(item)
